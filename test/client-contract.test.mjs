@@ -181,6 +181,17 @@ test('activation registers the inline entry above the composer', async () => {
   assert.ok(registered.locales.includes('quick-prompts'), 'registers its locale namespace');
 });
 
+test('the strip root is inset 4px inside the composer card on both sides', async () => {
+  const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+  const rule = source.match(/\.qp-root \{[^}]*\}/)?.[0] ?? '';
+  // The hero "select project" workspace chip's outer edge sits 20px (row
+  // padding) inside the 16px composer clearance: 4px inside the card. The
+  // right side mirrors that, so the root is 8px narrower than the card.
+  assert.match(rule, /width: calc\(100% - 40px\)/, 'left edge tracks the select project chip');
+  assert.match(rule, /max-width: calc\(var\(--dsh-composer-card-max-width\) - 8px\)/, 'card cap keeps the same 4px inset');
+  assert.match(rule, /margin: 0 auto/, 'centered, so left and right insets are equal');
+});
+
 test('activation never rejects, even when the Remote mount fails', async () => {
   const { entry } = await loadBundle();
   let mounted = 0;

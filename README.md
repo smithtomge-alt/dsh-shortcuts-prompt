@@ -129,10 +129,12 @@ The contribution must be `{ package, descriptors: [...] }`; the Gateway iterates
 ## Design notes
 
 - **Placement.** The entry registers in `conversation.input.dock`, the slot for
-  full-width rows directly above the composer card, at `order: 30` so it sits
-  closest to the card. Its width and centering mirror
-  `--dsh-composer-card-max-width`, so its left and right edges line up with the
-  input box.
+  full-width rows directly above the composer card, at `order: 19`. The strip
+  is inset 4px from the composer card on both sides: its left edge lines up
+  with the hero "select project" workspace chip's outer edge (20px row padding
+  in the stack, minus the 16px composer clearance), and the right edge mirrors
+  the left. In CSS that is `width: calc(100% - 40px)` capped at
+  `--dsh-composer-card-max-width - 8px`, centered.
 - **Theming.** Colors come only from `--dsw-alias-*` tokens; the stylesheet is a
   single element inserted for the Client run and removed with it.
 - **Dock placement.** The strip registers at `order: 19` — above the built-in

@@ -1,10 +1,12 @@
 /**
  * Client half of 快捷指令 (quick prompts).
  *
- * Renders the saved-prompt strip inside `conversation.composer.dock` — the
- * ambient row immediately below the composer card, which is itself capped to
- * the composer's width — so the strip reads as part of the input bar and shares
- * its left and right edges. Chips wrap onto new lines. Clicking a chip inserts
+ * Renders the saved-prompt strip inside `conversation.input.dock` — the
+ * ambient row immediately above the composer card — inset 4px from the card on
+ * both sides. The left edge lines up with the hero workspace ("select project")
+ * chip's outer edge: the hero row pads 20px before the chip, and the composer
+ * stack carries 16px of side clearance, so the strip sits 4px inside the card.
+ * The right side mirrors that inset. Chips wrap onto new lines. Clicking a chip inserts
  * its prompt at the draft caret; the only other strip action opens the inline
  * management panel, which expands in place between the strip and the card (no
  * dialog, no scrim). The strip itself never edits: editing lives in the panel.
@@ -240,7 +242,10 @@ __ModuleLoader__.load({
     // ------------------------------------------------------------------
 
     const CSS = `
-.qp-root { box-sizing: border-box; width: 100%; max-width: var(--dsh-composer-card-max-width); margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+/* Sits 4px inside the composer card on both sides: the hero workspace chip's
+   outer edge is 16px (composer clearance) + 4px inside the card, so the strip's
+   first chip lines up with that block and the right edge mirrors the inset. */
+.qp-root { box-sizing: border-box; width: calc(100% - 40px); max-width: calc(var(--dsh-composer-card-max-width) - 8px); margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .qp-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .qp-chip { box-sizing: border-box; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 10px; border: none; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 24px; cursor: pointer; }
 .qp-chip:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
