@@ -43,6 +43,27 @@ __ModuleLoader__.load({
     const ENTRY_ID = 'quick-prompts';
     /** Input limits enforced on the Client side for a fast local error. */
     const LIMITS = { name: 60, content: 20000 };
+    /** Local UI preference: remember whether the drawer was last collapsed. */
+    const DRAWER_STATE_KEY = 'dsh-shortcuts-prompt:drawerOpen';
+    /** Read the last drawer state; defaults to expanded for a fresh install. */
+    function readDrawerOpen() {
+      try {
+        const store = typeof window !== 'undefined' ? window.localStorage : undefined;
+        const saved = store === undefined ? null : store.getItem(DRAWER_STATE_KEY);
+        return saved === null ? true : saved !== '0';
+      } catch (_error) {
+        return true;
+      }
+    }
+    /** Persist the drawer state so a reload does not undo a collapse. */
+    function writeDrawerOpen(open) {
+      try {
+        const store = typeof window !== 'undefined' ? window.localStorage : undefined;
+        if (store !== undefined) store.setItem(DRAWER_STATE_KEY, open ? '1' : '0');
+      } catch (_error) {
+        // Storage may be denied; collapsing still works for this page session.
+      }
+    }
     /** Preview-only switch: makes every write fail so the error path is reachable. */
 
 
@@ -538,7 +559,7 @@ __ModuleLoader__.load({
       const [loading, setLoading] = useState(true);
       const [listError, setListError] = useState('');
       const [expanded, setExpanded] = useState(false);
-      const [drawerOpen, setDrawerOpen] = useState(true);
+      const [drawerOpen, setDrawerOpen] = useState(readDrawerOpen);
       const [form, setForm] = useState(null);
       const [formError, setFormError] = useState('');
       const [busy, setBusy] = useState(false);
@@ -618,8 +639,10 @@ __ModuleLoader__.load({
       // Collapsing the drawer hides the chips and the manage button together;
       // any open manager panel closes with it.
       const toggleDrawer = useCallback(() => {
+        const next = !drawerOpen;
+        writeDrawerOpen(next);
         if (drawerOpen) close();
-        setDrawerOpen(!drawerOpen);
+        setDrawerOpen(next);
       }, [drawerOpen, close]);
 
       const insert = useCallback((instruction) => {

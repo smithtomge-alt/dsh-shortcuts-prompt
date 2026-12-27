@@ -12,7 +12,8 @@ above the conversation composer.
   (no background fill) sits above the composer. **↓** (`Collapse`) closes the drawer, hiding every
   chip together with the **管理** button and any open manager panel; **↑**
   (`Expand`) opens it again. The handle stays centered in the same place in
-  both states, and the empty state keeps its single dashed pill with no handle.
+  both states, the collapsed state is remembered across page reloads, and the
+  empty state keeps its single dashed pill with no handle.
 - Click the pill (or the **管理** control once chips exist) to expand the
   management panel inline, between the strip and the composer — no dialog, no
   scrim.

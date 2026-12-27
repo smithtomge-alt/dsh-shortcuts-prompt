@@ -225,6 +225,15 @@ test('the drawer handle is a bare centered chevron with an enlarged click target
   assert.match(source, /\.qp-drawerToggle svg \{ width: 12px; height: 12px; display: block; \}/, 'the svg matches the glyph box exactly');
 });
 
+test('the drawer remembers a collapsed state across reloads', async () => {
+  const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+  assert.match(source, /const DRAWER_STATE_KEY = 'dsh-shortcuts-prompt:drawerOpen'/, 'a stable key is used');
+  assert.match(source, /useState\(readDrawerOpen\)/, 'initial state is read from the saved preference');
+  assert.match(source, /saved === null \? true : saved !== '0'/, 'a fresh install starts expanded');
+  assert.match(source, /writeDrawerOpen\(next\)/, 'toggling persists the new state');
+  assert.match(source, /store\.setItem\(DRAWER_STATE_KEY, open \? '1' : '0'\)/, 'collapsed is stored as 0');
+});
+
 test('activation never rejects, even when the Remote mount fails', async () => {
   const { entry } = await loadBundle();
   let mounted = 0;
