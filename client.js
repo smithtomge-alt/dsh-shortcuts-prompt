@@ -54,6 +54,8 @@ __ModuleLoader__.load({
       'chip.label': 'Quick prompts',
       'chip.manage': 'Manage',
       'chip.insert': 'Insert',
+      'chip.expand': 'Expand',
+      'chip.collapse': 'Collapse',
       'panel.title': 'Quick prompts',
       'panel.add': 'Add',
       'panel.close': 'Collapse',
@@ -87,6 +89,8 @@ __ModuleLoader__.load({
       'chip.label': '快捷指令',
       'chip.manage': '管理',
       'chip.insert': '插入',
+      'chip.expand': '展开',
+      'chip.collapse': '收起',
       'panel.title': '快捷指令',
       'panel.add': '新增',
       'panel.close': '收起',
@@ -246,7 +250,17 @@ __ModuleLoader__.load({
    outer edge is 16px (composer clearance) + 4px inside the card, so the strip's
    first chip lines up with that block and the right edge mirrors the inset. */
 .qp-root { box-sizing: border-box; width: calc(100% - 40px); max-width: calc(var(--dsh-composer-card-max-width) - 8px); margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.qp-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.qp-strip { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.qp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.qp-toggle { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border: none; border-radius: 999px; background: transparent; color: var(--dsw-alias-label-tertiary); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.qp-toggle:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.qp-toggle:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+/* Collapsed strip: one compact pill carrying the plugin name and the number of
+   saved prompts; clicking it expands the chips again. */
+.qp-collapsed { box-sizing: border-box; flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border: none; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 24px; cursor: pointer; }
+.qp-collapsed:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.qp-collapsed:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.qp-collapsedText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qp-chip { box-sizing: border-box; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 10px; border: none; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 24px; cursor: pointer; }
 .qp-chip:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
 .qp-chip:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
@@ -326,6 +340,12 @@ __ModuleLoader__.load({
           stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
         }));
       }
+      if (kind === 'chevronDown' || kind === 'chevronUp') {
+        return h('svg', shared, h('path', {
+          d: kind === 'chevronDown' ? 'M4.5 6.5 8 10l3.5-3.5' : 'M4.5 9.5 8 6l3.5 3.5',
+          stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
+        }));
+      }
       if (kind === 'close') {
         return h('svg', shared, h('path', { d: 'M4.5 4.5l7 7M11.5 4.5l-7 7', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }));
       }
@@ -339,17 +359,11 @@ __ModuleLoader__.load({
 
     /**
      * The strip. It inserts and it opens the manager; it never edits in place.
+     * With prompts saved it can be collapsed to a compact pill and expanded
+     * again — an explicit control, whether or not the chips would wrap.
      */
     function Strip({ t, instructions, onInsert, onToggle, expanded, loading, unavailable }) {
-      const items = instructions.map((instruction) => h('button', {
-        key: instruction.id,
-        type: 'button',
-        className: 'qp-chip',
-        title: `${t('chip.insert')}: ${labelOf(t, instruction)}`,
-        onClick: () => onInsert(instruction),
-      },
-      h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: 'caret' })),
-      h('span', { className: 'qp-chipText' }, labelOf(t, instruction))));
+      const [chipsExpanded, setChipsExpanded] = useState(true);
 
       // Empty state: one dashed pill only, and it opens the manager. With
       // instructions, the chips come first and one manage control follows.
@@ -364,8 +378,38 @@ __ModuleLoader__.load({
             onClick: onToggle,
           }, h('span', { className: 'qp-emptyDot' }), h('span', null, t('chip.label'))));
       }
+
+      const items = instructions.map((instruction) => h('button', {
+        key: instruction.id,
+        type: 'button',
+        className: 'qp-chip',
+        title: `${t('chip.insert')}: ${labelOf(t, instruction)}`,
+        onClick: () => onInsert(instruction),
+      },
+      h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: 'caret' })),
+      h('span', { className: 'qp-chipText' }, labelOf(t, instruction))));
+
       return h('div', { className: 'qp-strip' },
-        ...items,
+        chipsExpanded
+          ? h('div', { className: 'qp-chips' }, ...items)
+          : h('button', {
+            type: 'button',
+            className: 'qp-collapsed',
+            'aria-expanded': false,
+            title: t('chip.expand'),
+            onClick: () => setChipsExpanded(true),
+          },
+          h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: 'chevronDown' })),
+          h('span', { className: 'qp-collapsedText' }, `${t('chip.label')} · ${instructions.length}`)),
+        chipsExpanded ? h('button', {
+          type: 'button',
+          className: 'qp-toggle',
+          'aria-expanded': true,
+          title: t('chip.collapse'),
+          onClick: () => setChipsExpanded(false),
+        },
+        h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: 'chevronUp' })),
+        h('span', null, t('chip.collapse'))) : null,
         h('button', {
           key: '__manage',
           type: 'button',

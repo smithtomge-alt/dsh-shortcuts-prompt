@@ -8,6 +8,12 @@ above the conversation composer.
 
 - The strip starts empty: a single dashed pill reading **快捷指令**.
 - Click a chip to insert its prompt at the draft caret.
+- With prompts saved, the strip can be collapsed to a compact pill —
+  **快捷指令 · N** (N = number of prompts) — and expanded again. Expanded, the
+  chips wrap onto as many rows as they need and a **收起** control (English:
+  `Collapse`) sits at the right, next to **管理**; collapsed, the pill's chevron
+  points down and clicking it brings every chip back. The control is always
+  there, whether the chips would wrap or not.
 - Click the pill (or the **管理** control once chips exist) to expand the
   management panel inline, between the strip and the composer — no dialog, no
   scrim.

@@ -192,6 +192,20 @@ test('the strip root is inset 4px inside the composer card on both sides', async
   assert.match(rule, /margin: 0 auto/, 'centered, so left and right insets are equal');
 });
 
+test('the strip can be collapsed to a pill and expanded again', async () => {
+  const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+  assert.match(source, /\.qp-collapsed \{/, 'the collapsed pill has its own control style');
+  assert.match(source, /\.qp-toggle \{/, 'the collapse control has its own style');
+  for (const key of ['chip.expand', 'chip.collapse']) {
+    assert.equal(source.split(`'${key}':`).length - 1, 2, `${key} is defined in both dictionaries`);
+  }
+  assert.match(source, /className: 'qp-collapsed'/, 'the collapsed state renders the pill');
+  assert.match(source, /'aria-expanded': false/, 'the pill announces that the chips are collapsed');
+  assert.match(source, /'aria-expanded': true/, 'the collapse control announces that the chips are expanded');
+  assert.match(source, /setChipsExpanded\(false\)/, 'collapsing is driven by an explicit control');
+  assert.match(source, /setChipsExpanded\(true\)/, 'expanding is driven by the collapsed pill');
+});
+
 test('activation never rejects, even when the Remote mount fails', async () => {
   const { entry } = await loadBundle();
   let mounted = 0;
