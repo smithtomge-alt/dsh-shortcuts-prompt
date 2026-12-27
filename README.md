@@ -8,8 +8,8 @@ above the conversation composer.
 
 - The strip starts empty: a single dashed pill reading **快捷指令**.
 - Click a chip to insert its prompt at the draft caret.
-- With prompts saved, the strip is a drawer: a single centered arrow handle
-  sits above the composer. **↓** (`Collapse`) closes the drawer, hiding every
+- With prompts saved, the strip is a drawer: a single bare centered arrow
+  (no background fill) sits above the composer. **↓** (`Collapse`) closes the drawer, hiding every
   chip together with the **管理** button and any open manager panel; **↑**
   (`Expand`) opens it again. The handle stays centered in the same place in
   both states, and the empty state keeps its single dashed pill with no handle.
@@ -142,7 +142,7 @@ The contribution must be `{ package, descriptors: [...] }`; the Gateway iterates
   `--dsh-composer-card-max-width - 8px`, centered.
 - **Theming.** Colors come from `--dsw-alias-*` tokens plus
   `--dsw-specific-selector` (the composer's "+" attachment button fill, used
-  for chips and the drawer handle so they stay visible on a white background);
+  for chips so they stay visible on a white background);
   the stylesheet is a single element inserted for the Client run and removed
   with it. Chip labels carry no leading caret.
 - **Dock placement.** The strip registers at `order: 19` — above the built-in

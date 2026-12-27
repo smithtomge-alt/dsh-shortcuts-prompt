@@ -253,8 +253,12 @@ __ModuleLoader__.load({
 .qp-strip { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
 .qp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
 .qp-drawer { display: flex; justify-content: center; align-items: center; min-width: 0; }
-.qp-drawerToggle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 20px; padding: 0; border: none; border-radius: 999px; background: var(--dsw-specific-selector); color: var(--dsw-alias-label-primary); cursor: pointer; }
-.qp-drawerToggle:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.qp-drawerToggle { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; padding: 0; border: none; background: transparent; color: var(--dsw-alias-label-primary); opacity: .75; cursor: pointer; }
+/* Keep the arrow itself small, exactly centered, with a padded click target. */
+.qp-drawerToggle::after { content: ""; position: absolute; inset: -6px -8px; }
+.qp-drawerToggle .qp-chipGlyph { width: 12px; height: 12px; opacity: 1; }
+.qp-drawerToggle svg { width: 12px; height: 12px; display: block; }
+.qp-drawerToggle:hover { opacity: 1; }
 .qp-drawerToggle:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
 /* Same fill as the composer's "+" attachment button (--dsw-specific-selector),
    so chips stay visible on a white background too. */
@@ -337,7 +341,7 @@ __ModuleLoader__.load({
       if (kind === 'chevronDown' || kind === 'chevronUp') {
         return h('svg', shared, h('path', {
           d: kind === 'chevronDown' ? 'M4.5 6.5 8 10l3.5-3.5' : 'M4.5 9.5 8 6l3.5 3.5',
-          stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
+          stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
         }));
       }
       if (kind === 'close') {

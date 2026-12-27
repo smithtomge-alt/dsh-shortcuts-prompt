@@ -212,8 +212,17 @@ test('chips have no leading chevron and match the composer + button fill', async
   const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
   const chipRule = source.match(/\.qp-chip \{[^}]*\}/)?.[0] ?? '';
   assert.match(chipRule, /background: var\(--dsw-specific-selector\)/, 'chips use the same background as the composer add button');
-  assert.match(source, /\.qp-drawerToggle \{[^}]*background: var\(--dsw-specific-selector\)/, 'the drawer handle uses the same fill');
   assert.doesNotMatch(source, /kind: 'caret'/, 'no leading caret glyph on chips');
+});
+
+test('the drawer handle is a bare centered chevron with an enlarged click target', async () => {
+  const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+  const rule = source.match(/\.qp-drawerToggle \{[^}]*\}/)?.[0] ?? '';
+  assert.match(rule, /background: transparent/, 'the arrow has no background fill');
+  assert.match(rule, /width: 12px; height: 12px/, 'the visual handle stays small');
+  assert.match(source, /\.qp-drawerToggle::after \{[^}]*inset: -6px -8px;/, 'the hit area is padded without enlarging the arrow');
+  assert.match(source, /\.qp-drawerToggle \.qp-chipGlyph \{ width: 12px; height: 12px; opacity: 1; \}/, 'the glyph matches the button box so it is centered');
+  assert.match(source, /\.qp-drawerToggle svg \{ width: 12px; height: 12px; display: block; \}/, 'the svg matches the glyph box exactly');
 });
 
 test('activation never rejects, even when the Remote mount fails', async () => {
