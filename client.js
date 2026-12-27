@@ -252,16 +252,13 @@ __ModuleLoader__.load({
 .qp-root { box-sizing: border-box; width: calc(100% - 40px); max-width: calc(var(--dsh-composer-card-max-width) - 8px); margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .qp-strip { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
 .qp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
-.qp-toggle { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border: none; border-radius: 999px; background: transparent; color: var(--dsw-alias-label-tertiary); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
-.qp-toggle:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
-.qp-toggle:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-/* Collapsed strip: one compact pill carrying the plugin name and the number of
-   saved prompts; clicking it expands the chips again. */
-.qp-collapsed { box-sizing: border-box; flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border: none; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 24px; cursor: pointer; }
-.qp-collapsed:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
-.qp-collapsed:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-.qp-collapsedText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qp-chip { box-sizing: border-box; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 10px; border: none; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 24px; cursor: pointer; }
+.qp-drawer { display: flex; justify-content: center; align-items: center; min-width: 0; }
+.qp-drawerToggle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 20px; padding: 0; border: none; border-radius: 999px; background: var(--dsw-specific-selector); color: var(--dsw-alias-label-primary); cursor: pointer; }
+.qp-drawerToggle:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.qp-drawerToggle:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+/* Same fill as the composer's "+" attachment button (--dsw-specific-selector),
+   so chips stay visible on a white background too. */
+.qp-chip { box-sizing: border-box; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 10px; border: none; border-radius: 999px; background: var(--dsw-specific-selector); color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; line-height: 24px; cursor: pointer; }
 .qp-chip:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
 .qp-chip:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
 .qp-chip[aria-disabled="true"] { opacity: .5; cursor: default; }
@@ -331,9 +328,6 @@ __ModuleLoader__.load({
           h('circle', { cx: 6, cy: 5.5, r: 1.7, fill: 'var(--dsw-alias-bg-layer-1)', stroke: 'currentColor', strokeWidth: 1.3 }),
           h('circle', { cx: 10.5, cy: 10.5, r: 1.7, fill: 'var(--dsw-alias-bg-layer-1)', stroke: 'currentColor', strokeWidth: 1.3 }));
       }
-      if (kind === 'caret') {
-        return h('svg', shared, h('path', { d: 'M6.5 4.5 9.5 8l-3 3.5', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-      }
       if (kind === 'up' || kind === 'down') {
         return h('svg', shared, h('path', {
           d: kind === 'up' ? 'M8 12.5v-9M4.8 6.5 8 3.3l3.2 3.2' : 'M8 3.5v9M4.8 9.5 8 12.7l3.2-3.2',
@@ -359,11 +353,16 @@ __ModuleLoader__.load({
 
     /**
      * The strip. It inserts and it opens the manager; it never edits in place.
-     * With prompts saved it can be collapsed to a compact pill and expanded
-     * again — an explicit control, whether or not the chips would wrap.
+     * Visibility is controlled by the drawer handle in QuickPrompts.
      */
     function Strip({ t, instructions, onInsert, onToggle, expanded, loading, unavailable }) {
-      const [chipsExpanded, setChipsExpanded] = useState(true);
+      const items = instructions.map((instruction) => h('button', {
+        key: instruction.id,
+        type: 'button',
+        className: 'qp-chip',
+        title: `${t('chip.insert')}: ${labelOf(t, instruction)}`,
+        onClick: () => onInsert(instruction),
+      }, h('span', { className: 'qp-chipText' }, labelOf(t, instruction))));
 
       // Empty state: one dashed pill only, and it opens the manager. With
       // instructions, the chips come first and one manage control follows.
@@ -378,38 +377,8 @@ __ModuleLoader__.load({
             onClick: onToggle,
           }, h('span', { className: 'qp-emptyDot' }), h('span', null, t('chip.label'))));
       }
-
-      const items = instructions.map((instruction) => h('button', {
-        key: instruction.id,
-        type: 'button',
-        className: 'qp-chip',
-        title: `${t('chip.insert')}: ${labelOf(t, instruction)}`,
-        onClick: () => onInsert(instruction),
-      },
-      h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: 'caret' })),
-      h('span', { className: 'qp-chipText' }, labelOf(t, instruction))));
-
       return h('div', { className: 'qp-strip' },
-        chipsExpanded
-          ? h('div', { className: 'qp-chips' }, ...items)
-          : h('button', {
-            type: 'button',
-            className: 'qp-collapsed',
-            'aria-expanded': false,
-            title: t('chip.expand'),
-            onClick: () => setChipsExpanded(true),
-          },
-          h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: 'chevronDown' })),
-          h('span', { className: 'qp-collapsedText' }, `${t('chip.label')} · ${instructions.length}`)),
-        chipsExpanded ? h('button', {
-          type: 'button',
-          className: 'qp-toggle',
-          'aria-expanded': true,
-          title: t('chip.collapse'),
-          onClick: () => setChipsExpanded(false),
-        },
-        h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: 'chevronUp' })),
-        h('span', null, t('chip.collapse'))) : null,
+        h('div', { className: 'qp-chips' }, ...items),
         h('button', {
           key: '__manage',
           type: 'button',
@@ -565,6 +534,7 @@ __ModuleLoader__.load({
       const [loading, setLoading] = useState(true);
       const [listError, setListError] = useState('');
       const [expanded, setExpanded] = useState(false);
+      const [drawerOpen, setDrawerOpen] = useState(true);
       const [form, setForm] = useState(null);
       const [formError, setFormError] = useState('');
       const [busy, setBusy] = useState(false);
@@ -641,6 +611,13 @@ __ModuleLoader__.load({
         setNotice('');
       }, []);
 
+      // Collapsing the drawer hides the chips and the manage button together;
+      // any open manager panel closes with it.
+      const toggleDrawer = useCallback(() => {
+        if (drawerOpen) close();
+        setDrawerOpen(!drawerOpen);
+      }, [drawerOpen, close]);
+
       const insert = useCallback((instruction) => {
         const inserted = insertAtCaret(instruction.content);
         setNotice(inserted ? '' : `⚠️ ${t('error.insert')}`);
@@ -705,8 +682,14 @@ __ModuleLoader__.load({
 
       const error = form !== null ? formError : (listError || notice);
 
+      // Empty state has no drawer: it is just the dashed pill. With prompts
+      // saved, the drawer handle sits centered above the composer; expanding
+      // shows the chips and the manage button, collapsing hides both.
+      const hasPrompts = instructions.length > 0;
+      const shown = !hasPrompts || drawerOpen;
+
       return h('div', { className: 'qp-root', 'data-quick-prompts': '' },
-        h(Strip, {
+        shown ? h(Strip, {
           t,
           instructions,
           loading,
@@ -714,8 +697,8 @@ __ModuleLoader__.load({
           unavailable: listError !== '' && instructions.length === 0,
           onInsert: insert,
           onToggle: expanded ? close : () => setExpanded(true),
-        }),
-        expanded ? h(Panel, {
+        }) : null,
+        shown && expanded ? h(Panel, {
           t,
           instructions: [...instructions].sort((left, right) => left.position - right.position),
           loading,
@@ -731,7 +714,16 @@ __ModuleLoader__.load({
           onInsert: insert,
           onMove: move,
           onSubmitForm: submitForm,
-        }) : null);
+        }) : null,
+        hasPrompts ? h('div', { className: 'qp-drawer' },
+          h('button', {
+            type: 'button',
+            className: 'qp-drawerToggle',
+            'aria-expanded': drawerOpen,
+            'aria-label': drawerOpen ? t('chip.collapse') : t('chip.expand'),
+            title: drawerOpen ? t('chip.collapse') : t('chip.expand'),
+            onClick: toggleDrawer,
+          }, h('span', { className: 'qp-chipGlyph' }, h(Glyph, { kind: drawerOpen ? 'chevronDown' : 'chevronUp' })))) : null);
     }
 
     // ------------------------------------------------------------------

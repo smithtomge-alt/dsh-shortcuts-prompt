@@ -192,18 +192,28 @@ test('the strip root is inset 4px inside the composer card on both sides', async
   assert.match(rule, /margin: 0 auto/, 'centered, so left and right insets are equal');
 });
 
-test('the strip can be collapsed to a pill and expanded again', async () => {
+test('the strip collapses to a centered drawer handle that hides chips and Manage', async () => {
   const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
-  assert.match(source, /\.qp-collapsed \{/, 'the collapsed pill has its own control style');
-  assert.match(source, /\.qp-toggle \{/, 'the collapse control has its own style');
+  assert.match(source, /\.qp-drawer \{ display: flex; justify-content: center;/, 'the handle is centered above the composer');
+  assert.match(source, /\.qp-drawerToggle \{/, 'the handle has its own control style');
+  assert.match(source, /className: 'qp-drawer'/, 'the drawer bar renders');
+  assert.match(source, /'aria-expanded': drawerOpen/, 'the handle exposes drawer state');
+  assert.match(source, /kind: drawerOpen \? 'chevronDown' : 'chevronUp'/, 'down collapses, up expands');
+  assert.match(source, /if \(drawerOpen\) close\(\);/, 'closing the drawer closes the manager too');
+  assert.match(source, /shown \? h\(Strip,/, 'the whole strip (chips and Manage) hides when collapsed');
+  assert.match(source, /shown && expanded \? h\(Panel,/, 'the manager panel hides when collapsed');
+  assert.match(source, /hasPrompts \? h\('div', \{ className: 'qp-drawer' \}/, 'the empty state stays a single dashed pill with no handle');
   for (const key of ['chip.expand', 'chip.collapse']) {
     assert.equal(source.split(`'${key}':`).length - 1, 2, `${key} is defined in both dictionaries`);
   }
-  assert.match(source, /className: 'qp-collapsed'/, 'the collapsed state renders the pill');
-  assert.match(source, /'aria-expanded': false/, 'the pill announces that the chips are collapsed');
-  assert.match(source, /'aria-expanded': true/, 'the collapse control announces that the chips are expanded');
-  assert.match(source, /setChipsExpanded\(false\)/, 'collapsing is driven by an explicit control');
-  assert.match(source, /setChipsExpanded\(true\)/, 'expanding is driven by the collapsed pill');
+});
+
+test('chips have no leading chevron and match the composer + button fill', async () => {
+  const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+  const chipRule = source.match(/\.qp-chip \{[^}]*\}/)?.[0] ?? '';
+  assert.match(chipRule, /background: var\(--dsw-specific-selector\)/, 'chips use the same background as the composer add button');
+  assert.match(source, /\.qp-drawerToggle \{[^}]*background: var\(--dsw-specific-selector\)/, 'the drawer handle uses the same fill');
+  assert.doesNotMatch(source, /kind: 'caret'/, 'no leading caret glyph on chips');
 });
 
 test('activation never rejects, even when the Remote mount fails', async () => {

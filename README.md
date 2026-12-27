@@ -8,12 +8,11 @@ above the conversation composer.
 
 - The strip starts empty: a single dashed pill reading **快捷指令**.
 - Click a chip to insert its prompt at the draft caret.
-- With prompts saved, the strip can be collapsed to a compact pill —
-  **快捷指令 · N** (N = number of prompts) — and expanded again. Expanded, the
-  chips wrap onto as many rows as they need and a **收起** control (English:
-  `Collapse`) sits at the right, next to **管理**; collapsed, the pill's chevron
-  points down and clicking it brings every chip back. The control is always
-  there, whether the chips would wrap or not.
+- With prompts saved, the strip is a drawer: a single centered arrow handle
+  sits above the composer. **↓** (`Collapse`) closes the drawer, hiding every
+  chip together with the **管理** button and any open manager panel; **↑**
+  (`Expand`) opens it again. The handle stays centered in the same place in
+  both states, and the empty state keeps its single dashed pill with no handle.
 - Click the pill (or the **管理** control once chips exist) to expand the
   management panel inline, between the strip and the composer — no dialog, no
   scrim.
@@ -141,8 +140,11 @@ The contribution must be `{ package, descriptors: [...] }`; the Gateway iterates
   in the stack, minus the 16px composer clearance), and the right edge mirrors
   the left. In CSS that is `width: calc(100% - 40px)` capped at
   `--dsh-composer-card-max-width - 8px`, centered.
-- **Theming.** Colors come only from `--dsw-alias-*` tokens; the stylesheet is a
-  single element inserted for the Client run and removed with it.
+- **Theming.** Colors come from `--dsw-alias-*` tokens plus
+  `--dsw-specific-selector` (the composer's "+" attachment button fill, used
+  for chips and the drawer handle so they stay visible on a white background);
+  the stylesheet is a single element inserted for the Client run and removed
+  with it. Chip labels carry no leading caret.
 - **Dock placement.** The strip registers at `order: 19` — above the built-in
   queue dock (`order: 20`) and below the goal dock. That dock ends with
   `margin-bottom: calc(0px - var(--dsh-composer-stack-gap) - 3px)` to tuck its
